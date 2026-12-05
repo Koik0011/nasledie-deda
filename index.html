@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Аниматик серий 1–2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="player.css">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div><div class="rec">Наследие деда · аниматик со звуком</div><h1 id="epTitle">Серия 1. «Шифр»</h1></div>
+    <div class="tabs" role="group" aria-label="Серия">
+      <button id="ep1" aria-pressed="true">Серия 1</button>
+      <button id="ep2" aria-pressed="false">Серия 2</button>
+    </div>
+  </div>
+
+  <div class="screen"><video id="vid" controls playsinline preload="metadata" src="ep1.mp4"></video></div>
+
+  <div class="strip" id="strip"><div class="head-pos" id="headPos"></div></div>
+  <div class="legend">
+    <span><i class="t-fast"></i>Быстро</span><span><i class="t-mid"></i>Живо</span><span><i class="t-slow"></i>Медленно</span><span><i class="t-pause"></i>Пауза</span>
+    <span class="time" id="time">0:00</span>
+  </div>
+
+  <div class="info">
+    <div>
+      <div class="k" id="iScene">—</div>
+      <div class="big" id="iShot">Нажмите ▶ на видео</div>
+      <span class="chip" id="iTempo"><i></i>—</span>
+    </div>
+    <div>
+      <div class="k">Настроение</div>
+      <p id="iMood" style="font-weight:600">—</p>
+      <div class="k" style="margin-top:10px">Что в кадре</div>
+      <p id="iFrame">—</p>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><h3>Кто чей голос</h3><ul>
+      <li><b>Сардор</b> — молодой мужской голос, быстрый темп</li>
+      <li><b>Бабушка</b> — низкий женский, медленный</li>
+      <li><b>Мама и администратор</b> — женские голоса за кадром</li>
+      <li><b>Завуч</b> — спокойный мужской</li>
+      <li><b>Учитель</b> — низкий мужской, неторопливый</li>
+    </ul></div>
+    <div class="card"><h3>Как пользоваться</h3><ul>
+      <li>Видео играет с голосами, музыкой и шумами.</li>
+      <li>Полоса под видео — темп серии. Нажмите на неё, чтобы перейти к кадру.</li>
+      <li>Карточка выше показывает, какой кадр идёт сейчас и какое у него настроение.</li>
+      <li>Внизу видео есть кнопка полного экрана и скорости.</li>
+    </ul></div>
+  </div>
+  <p class="note">Голоса синтезированные: это черновая озвучка, чтобы услышать ритм, паузы и длину реплик. Интонацию и живую игру дадут актёры. Кадры стали длиннее, чем в раскадровке, там, где реплика не помещалась: первая серия идёт около 2 минут, вторая около 1:40.</p>
+</div></section>
+
+<script src="data.js"></script>
+<script src="player.js"></script>
+</body>
+</html>
