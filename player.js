@@ -1,5 +1,21 @@
-{
-const EPS = window.FILM || [];
+(async () => {
+// Данные кадров берутся из Supabase; если база недоступна, сайт работает на встроенной копии (data.js).
+const SB_URL = "https://ietymxxysoxmwqqewwwp.supabase.co/rest/v1/";
+const SB_KEY = "sb_publishable_UmEne12lXckaG08_JkbbBQ_ebzzhprb"; // публичный ключ: только чтение (RLS)
+let EPS = window.FILM || [], source = "встроенная копия";
+try {
+  const h = { apikey: SB_KEY };
+  const [eR, sR] = await Promise.all([
+    fetch(SB_URL + "anim_episodes?select=*&order=id", { headers: h }),
+    fetch(SB_URL + "anim_shots?select=*&order=episode,idx", { headers: h })
+  ]);
+  if (!eR.ok || !sR.ok) throw new Error("HTTP " + eR.status + "/" + sR.status);
+  const eps = await eR.json(), shots = await sR.json();
+  if (!eps.length || !shots.length) throw new Error("empty");
+  EPS = eps.map(e => ({ id: e.id, title: e.title, total: e.total, video: e.video,
+    shots: shots.filter(s => s.episode === e.id).map(s => ({ ...s, lines: s.lines || [] })) }));
+  source = "Supabase";
+} catch (err) { console.warn("Supabase недоступен, использую data.js", err); }
 const $ = id => document.getElementById(id);
 const lab = {fast:"Быстро", mid:"Живо", slow:"Медленно", pause:"Пауза"};
 const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
@@ -44,9 +60,10 @@ $("strip").addEventListener("click", ev => {
   vid.currentTime = Math.max(0, Math.min(.999, (ev.clientX - r.left) / r.width)) * e.total;
   update();
 });
-const pick = i => { ep = i; vid.src = `ep${EPS[i].id}.mp4`; vid.load(); build(); };
+const pick = i => { ep = i; vid.src = EPS[i].video || `ep${EPS[i].id}.mp4`; vid.load(); build(); };
+const src = document.getElementById("src"); if (src) src.textContent = "Данные кадров: " + source;
 $("ep1").onclick = () => pick(0);
 $("ep2").onclick = () => pick(1);
 vid.addEventListener("ended", () => { if (ep === 0) { pick(1); vid.play().catch(() => {}); } });
 build(); loop();
-}
+})();
