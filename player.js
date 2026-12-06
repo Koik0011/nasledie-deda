@@ -60,10 +60,29 @@ $("strip").addEventListener("click", ev => {
   vid.currentTime = Math.max(0, Math.min(.999, (ev.clientX - r.left) / r.width)) * e.total;
   update();
 });
-const pick = i => { ep = i; vid.src = EPS[i].video || `ep${EPS[i].id}.mp4`; vid.load(); build(); };
-const src = document.getElementById("src"); if (src) src.textContent = "Данные кадров: " + source;
+// Видео лежит частями по 3,5 МБ (ограничение загрузки); склеиваем их в браузере.
+const PARTS = { 1: 3, 2: 3 }, urls = {};
+async function videoUrl(id) {
+  if (urls[id]) return urls[id];
+  const n = PARTS[id] || 0, bufs = [];
+  try {
+    for (let k = 1; k <= n; k++) {
+      if (srcEl) srcEl.textContent = `Загружаю видео: часть ${k} из ${n}`;
+      const r = await fetch(`video/ep${id}-${k}.part`);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      bufs.push(await r.arrayBuffer());
+    }
+    urls[id] = URL.createObjectURL(new Blob(bufs, { type: "video/mp4" }));
+  } catch (err) { console.warn("части видео недоступны", err); urls[id] = `ep${id}.mp4`; }
+  if (srcEl) srcEl.textContent = "Данные кадров: " + source;
+  return urls[id];
+}
+const srcEl = document.getElementById("src");
+let token = 0;
+const pick = async (i, autoplay) => { ep = i; build(); const my = ++token; const u = await videoUrl(EPS[i].id); if (my !== token) return; vid.src = u; vid.load(); if (autoplay) vid.play().catch(() => {}); };
+
 $("ep1").onclick = () => pick(0);
 $("ep2").onclick = () => pick(1);
-vid.addEventListener("ended", () => { if (ep === 0) { pick(1); vid.play().catch(() => {}); } });
-build(); loop();
+vid.addEventListener("ended", () => { if (ep === 0) pick(1, true); });
+pick(0); loop();
 })();
